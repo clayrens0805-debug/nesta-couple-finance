@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUserFromRequest, getSupabaseAdmin } from '@/lib/supabase-admin';
 import {
@@ -22,13 +24,12 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const planId = String(body.planId || '');
   const coupleSpaceId = String(body.coupleSpaceId || '');
-  const gatewayProvider = String(body.gatewayProvider || 'midtrans');
+  const gatewayProvider = 'mayar';
 
   if (!coupleSpaceId) {
     return NextResponse.json({ error: 'coupleSpaceId is required.' }, { status: 400 });
   }
 
-  // 1. Verify Couple Space exists and user is an authorized member
   const { data: space, error: spaceErr } = await admin
     .from('nesta_spaces')
     .select('id, owner_id, partner_id, plan')
@@ -42,7 +43,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Forbidden: not a member of this Couple Space.' }, { status: 403 });
   }
 
-  // 2. Prevent duplicate active subscription / double billing for the same Couple Space
   const { data: existingSub } = await admin
     .from('couple_subscriptions')
     .select('*')
@@ -50,7 +50,6 @@ export async function POST(req: Request) {
     .in('status', ['active', 'past_due'])
     .maybeSingle();
 
-  // 3. Load authoritative plan catalog from DB (fallback to server defaults)
   const catalog: Record<PlanId, PlanCatalogItem> = { ...DEFAULT_PLAN_CATALOG };
   const { data: dbPlans } = await admin.from('subscription_plans').select('*');
   if (dbPlans && dbPlans.length > 0) {
@@ -105,7 +104,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid plan selected.' }, { status: 400 });
   }
 
-  // 4. Create pending subscription + immutable snapshot transaction (NEVER activates Premium here!)
   const orderId = `NESTA-${coupleSpaceId.slice(0, 8)}-${Date.now()}`;
   const { data: subRow, error: subErr } = await admin
     .from('couple_subscriptions')
@@ -117,7 +115,7 @@ export async function POST(req: Request) {
       initial_price_idr: quote.amountIdr,
       renewal_price_idr: quote.renewalPriceIdr,
       promo_applied: quote.promoApplied,
-      grandfathered_pricing: quote.grandfatheredPricing,
+      grandfathered_pricing: false,
       managed_by_user_id: user.id,
     })
     .select('id')
@@ -127,23 +125,75 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Failed to create pending subscription.' }, { status: 500 });
   }
 
-  const { error: txErr } = await admin.from('subscription_transactions').insert({
-    subscription_id: subRow.id,
-    couple_space_id: coupleSpaceId,
-    user_id: user.id,
-    plan_id: quote.planId,
-    billing_cycle: quote.billingCycle,
-    transaction_type: 'initial',
-    amount_idr: quote.amountIdr,
-    promo_applied: quote.promoApplied,
-    grandfathered_applied: quote.grandfatheredPricing,
-    status: 'pending',
-    gateway_provider: gatewayProvider,
-    gateway_order_id: orderId,
-  });
+  const { data: txRow, error: txErr } = await admin
+    .from('subscription_transactions')
+    .insert({
+      subscription_id: subRow.id,
+      couple_space_id: coupleSpaceId,
+      user_id: user.id,
+      plan_id: quote.planId,
+      billing_cycle: quote.billingCycle,
+      transaction_type: 'initial',
+      amount_idr: quote.amountIdr,
+      promo_applied: quote.promoApplied,
+      grandfathered_applied: false,
+      status: 'pending',
+      gateway_provider: gatewayProvider,
+      gateway_order_id: orderId,
+    })
+    .select('id')
+    .single();
 
-  if (txErr) {
+  if (txErr || !txRow) {
     return NextResponse.json({ error: 'Failed to create transaction snapshot.' }, { status: 500 });
+  }
+
+  const mayarApiKey = (process.env.MAYAR_API_KEY || '').trim();
+  const mayarBase = (process.env.MAYAR_API_BASE || 'https://api.mayar.id/hl/v1').replace(/\/+$/, '');
+  const origin = req.headers.get('origin') || 'https://nesta-couple-finance.vercel.app';
+  let paymentUrl: string | null = null;
+  let mayarPaymentId: string | null = null;
+
+  if (mayarApiKey) {
+    const customerName =
+      (user.user_metadata?.full_name as string) ||
+      (user.email ? user.email.split('@')[0] : 'NESTA User');
+    const customerMobile = String(user.user_metadata?.phone || body.mobile || '081234567890');
+    const expiredAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+    const mayarRes = await fetch(`${mayarBase}/payment/create`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${mayarApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: customerName,
+        email: user.email || 'user@nesta.id',
+        amount: quote.amountIdr,
+        mobile: customerMobile,
+        redirectURL: `${origin}/?payment=success&order=${encodeURIComponent(orderId)}`,
+        description: `NESTA Closer (${quote.billingCycle}) [${orderId}]`,
+        expiredAt,
+      }),
+    });
+
+    const mayarJson = await mayarRes.json().catch(() => ({}));
+    if (!mayarRes.ok || !mayarJson?.data?.link) {
+      return NextResponse.json(
+        { error: mayarJson?.messages || 'Failed to create Mayar payment link.' },
+        { status: 502 }
+      );
+    }
+
+    paymentUrl = String(mayarJson.data.link);
+    mayarPaymentId = String(mayarJson.data.transactionId || mayarJson.data.id || '');
+    if (mayarPaymentId) {
+      await admin
+        .from('subscription_transactions')
+        .update({ gateway_event_id: mayarPaymentId })
+        .eq('id', txRow.id);
+    }
   }
 
   return NextResponse.json({
@@ -153,9 +203,8 @@ export async function POST(req: Request) {
     planId: quote.planId,
     billingCycle: quote.billingCycle,
     amountIdr: quote.amountIdr,
-    renewalPriceIdr: quote.renewalPriceIdr,
-    promoApplied: quote.promoApplied,
-    grandfatheredPricing: quote.grandfatheredPricing,
-    status: 'pending_payment_webhook',
+    paymentUrl,
+    mayarPaymentId,
+    status: paymentUrl ? 'ready_for_payment' : 'pending_mayar_api_key',
   });
 }
