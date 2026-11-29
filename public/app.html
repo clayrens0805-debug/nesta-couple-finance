@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NESTA — Separate Money. Shared Life.</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NESTA" />
+  <meta name="theme-color" content="#0E4D38" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -315,8 +323,8 @@
       <div class="flex items-center gap-3 px-2 py-1.5">
         <div id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-[#16A37B] text-white flex items-center justify-center text-xs font-bold shrink-0">C</div>
         <div class="min-w-0 flex-1">
-          <div id="sidebar-user-name" class="text-xs font-semibold text-white truncate">Clay</div>
-          <div id="sidebar-user-email" class="text-[10px] text-[#8FA2B2] truncate">clay@nesta.id</div>
+          <div id="sidebar-user-name" class="text-xs font-semibold text-white truncate">Partner A</div>
+          <div id="sidebar-user-email" class="text-[10px] text-[#8FA2B2] truncate">you@nesta.id</div>
         </div>
       </div>
       <button onclick="openUpgradeModal('overview')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-[#16A37B]/15 text-[#34D399] hover:bg-[#16A37B]/25 transition-colors mb-1.5">
@@ -362,8 +370,8 @@
         <div class="flex items-center gap-3 px-2 py-1">
           <div id="drawer-user-avatar" class="w-8 h-8 rounded-full bg-[#16A37B] text-white flex items-center justify-center text-xs font-bold shrink-0">C</div>
           <div class="min-w-0 flex-1">
-            <div id="drawer-user-name" class="text-xs font-semibold text-white truncate">Clay</div>
-            <div id="drawer-user-email" class="text-[10px] text-[#8FA2B2] truncate">clay@nesta.id</div>
+            <div id="drawer-user-name" class="text-xs font-semibold text-white truncate">Partner A</div>
+            <div id="drawer-user-email" class="text-[10px] text-[#8FA2B2] truncate">you@nesta.id</div>
           </div>
         </div>
         <button onclick="toggleMobileDrawer(false); openUpgradeModal('overview');" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-[#16A37B]/15 text-[#34D399] hover:bg-[#16A37B]/25 mb-1.5">
@@ -442,7 +450,7 @@
           <div>
             <label class="block text-xs font-medium text-[#5E6D7E] mb-1">Ditalangi Penuh Oleh</label>
             <select id="exp-paidby" onchange="updateSplitPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE7DF] text-sm bg-white focus:outline-none focus:border-[#16A37B]">
-              <option value="partner_a" id="opt-pa">Clay</option>
+              <option value="partner_a" id="opt-pa">Partner A</option>
               <option value="partner_b" id="opt-pb">Partner</option>
             </select>
           </div>
@@ -457,7 +465,7 @@
           <div id="split-custom-inputs" class="hidden bg-[#F7F6F2] p-3.5 rounded-xl border border-[#EAE7DF] space-y-2.5">
             <div id="split-pct-box" class="hidden grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] text-[#5E6D7E] mb-1"><span class="name-pa">Clay</span> (%)</label>
+                <label class="block text-[11px] text-[#5E6D7E] mb-1"><span class="name-pa">Partner A</span> (%)</label>
                 <input type="number" id="split-pct-a" min="0" max="100" value="50" oninput="syncPct('a')" class="w-full px-3 py-2 rounded-lg border border-[#EAE7DF] text-sm bg-white tabular-nums" />
               </div>
               <div>
@@ -467,7 +475,7 @@
             </div>
             <div id="split-amt-box" class="hidden grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] text-[#5E6D7E] mb-1">Porsi <span class="name-pa">Clay</span> (Rp)</label>
+                <label class="block text-[11px] text-[#5E6D7E] mb-1">Porsi <span class="name-pa">Partner A</span> (Rp)</label>
                 <input type="text" inputmode="numeric" id="split-amt-a" oninput="onNominalInput(this); syncAmt('a')" class="w-full px-3 py-2 rounded-lg border border-[#EAE7DF] text-sm bg-white tabular-nums" />
               </div>
               <div>
@@ -486,7 +494,7 @@
           <div class="bg-[#F0F8F5] rounded-xl px-3.5 py-3 text-xs border border-[#D4EDE4] space-y-1">
             <div class="flex items-center justify-between">
               <span class="text-[#0E4D38] font-medium">Jatah Beban:</span>
-              <span class="font-semibold text-[#101D2B] tabular-nums" id="split-summary-text">Clay Rp0 • Partner Rp0</span>
+              <span class="font-semibold text-[#101D2B] tabular-nums" id="split-summary-text">Partner A Rp0 • Partner B Rp0</span>
             </div>
             <div class="text-[11px] text-[#0E4D38] font-medium" id="split-settle-preview"></div>
           </div>
@@ -527,7 +535,7 @@
         <div>
           <label class="block text-xs font-medium text-[#5E6D7E] mb-1">Penyetor</label>
           <select id="dep-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE7DF] text-sm bg-white">
-            <option value="partner_a" id="dep-opt-pa">Clay</option>
+            <option value="partner_a" id="dep-opt-pa">Partner A</option>
             <option value="partner_b" id="dep-opt-pb">Partner</option>
           </select>
         </div>
@@ -565,7 +573,7 @@
           <label class="block text-xs font-medium text-[#5E6D7E] mb-1.5">Pilih Sumber Pembayaran</label>
           <select id="bp-source" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE7DF] text-sm bg-white">
             <option value="kas_bersama">Kas Bersama (Tanpa Utang Pribadi)</option>
-            <option value="talangan_a" id="bp-opt-a">Talangan Pribadi — Clay</option>
+            <option value="talangan_a" id="bp-opt-a">Personal Advance — Partner A</option>
             <option value="talangan_b" id="bp-opt-b">Talangan Pribadi — Partner</option>
           </select>
         </div>
@@ -616,7 +624,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#5E6D7E] mb-1">Nama Anda</label>
-            <input type="text" id="ob-pa" required value="Clay" class="w-full px-3 py-2 rounded-xl border border-[#EAE7DF] text-sm" />
+            <input type="text" id="ob-pa" required value="Partner A" class="w-full px-3 py-2 rounded-xl border border-[#EAE7DF] text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[#5E6D7E] mb-1">Nama Pasangan</label>
@@ -949,7 +957,10 @@
 
       const isEn = state.lang === 'en';
       const uName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user.email ? user.email.split('@')[0] : 'Partner A');
-      const invCode = pendingInviteCode || (function(){ try { return localStorage.getItem('nesta_pending_invite') || ''; } catch(e){ return ''; } })();
+      const hasUrlInvite = typeof window !== 'undefined' && window.location.search && window.location.search.includes('invite=');
+      const invCode = hasUrlInvite ? (pendingInviteCode || (function(){ try { return localStorage.getItem('nesta_pending_invite') || ''; } catch(e){ return ''; } })()) : '';
+      try { localStorage.removeItem('nesta_pending_invite'); } catch (e) {}
+      pendingInviteCode = '';
       if (invCode) {
         const { data: joined } = await sbClient.rpc('join_nesta_space', { p_invite: invCode, p_partner_name: uName });
         try { localStorage.removeItem('nesta_pending_invite'); } catch (e) {}
@@ -1083,8 +1094,8 @@
         tutorialStep: 0,
         isAuthenticated: false,
         authTab: 'login',
-        registeredUsers: [{ name: 'Clayrens', email: 'clayrens@nesta.id', pass: '123456', role: 'partner_a' }],
-        currentUser: { name: 'Clayrens', email: 'clayrens@nesta.id', role: 'partner_a' },
+        registeredUsers: [],
+        currentUser: null,
         activePage: 'landing',
         selectedMonth: ym,
         sidebarOpen: true,
@@ -1094,7 +1105,7 @@
           inviteCode: 'https://nesta.id/couple/' + Math.random().toString(36).substring(2, 8),
           partnerJoined: false,
           monthlyBudget: 0,
-          partnerA: { id: 'partner_a', name: 'Clayrens' },
+          partnerA: { id: 'partner_a', name: 'Partner A' },
           partnerB: { id: 'partner_b', name: 'Partner' }
         },
         monthlyBudgets: {},
@@ -2141,7 +2152,7 @@
       openBtn.classList.toggle('md:hidden', showDesktopSidebar);
 
       const uName = (state.currentUser && state.currentUser.name) || partnerName(state.activeRole);
-      const uEmail = (state.currentUser && state.currentUser.email) || 'clay@nesta.id';
+      const uEmail = (state.currentUser && state.currentUser.email) || '';
       const uInit = uName ? uName[0].toUpperCase() : 'N';
 
       const uAvatar = state.currentUser && state.currentUser.avatar;
@@ -2211,7 +2222,9 @@
         document.getElementById('exp-source').value = exp.paymentSource || 'talangan';
         onPaymentSourceChange();
         if (exp.paymentSource !== 'kas_bersama') {
-          document.getElementById('exp-paidby').value = exp.paidBy;
+          const pbEl = document.getElementById('exp-paidby');
+          pbEl.value = state.activeRole;
+          pbEl.disabled = true;
           setSplitMethod(exp.splitMethod);
           if (exp.splitMethod === 'custom_pct' && exp.amount > 0) {
             const pctA = Math.round((exp.partnerAShare / exp.amount) * 100);
@@ -2227,7 +2240,9 @@
         document.getElementById('exp-id').value = '';
         document.getElementById('exp-date').value = state.selectedMonth + '-15';
         document.getElementById('exp-source').value = 'talangan';
-        document.getElementById('exp-paidby').value = state.activeRole;
+        const pbEl = document.getElementById('exp-paidby');
+        pbEl.value = state.activeRole;
+        pbEl.disabled = true;
         onPaymentSourceChange();
         setSplitMethod('50_50');
       }
@@ -2246,13 +2261,17 @@
         const d = state.poolDeposits.find(x => x.id === editId);
         if (!d) return;
         document.getElementById('dep-id').value = d.id;
-        document.getElementById('dep-partner').value = d.partner;
+        const depP = document.getElementById('dep-partner');
+        depP.value = state.activeRole;
+        depP.disabled = true;
         document.getElementById('dep-date').value = d.date;
         document.getElementById('dep-amount').value = formatNominalStr(d.amount);
         document.getElementById('dep-note').value = d.note || '';
       } else {
         document.getElementById('dep-id').value = '';
-        document.getElementById('dep-partner').value = state.activeRole;
+        const depP = document.getElementById('dep-partner');
+        depP.value = state.activeRole;
+        depP.disabled = true;
         document.getElementById('dep-date').value = state.selectedMonth + '-01';
         document.getElementById('dep-amount').value = '';
         document.getElementById('dep-note').value = '';
@@ -2438,7 +2457,7 @@
           openUpgradeModal('split');
           return;
         }
-        paidBy = document.getElementById('exp-paidby').value;
+        paidBy = state.activeRole;
         splitMethod = currentSplitMethod;
         const shares = computeShares();
         a = shares.a;
@@ -2562,8 +2581,12 @@
       } else {
         document.getElementById('bp-bill-id').value = b.id;
         document.getElementById('bill-pay-subtitle').textContent = `${b.title} • ${formatIDR(b.amount)} (${formatMonthLabel(ym)})`;
-        document.getElementById('bp-opt-a').textContent = `${state.lang === 'en' ? 'Personal Advance' : 'Talangan Pribadi'} — ${state.couple.partnerA.name}`;
-        document.getElementById('bp-opt-b').textContent = `${state.lang === 'en' ? 'Personal Advance' : 'Talangan Pribadi'} — ${state.couple.partnerB.name}`;
+        const optA = document.getElementById('bp-opt-a');
+        const optB = document.getElementById('bp-opt-b');
+        optA.textContent = `${state.lang === 'en' ? 'Personal Advance' : 'Talangan Pribadi'} — ${state.couple.partnerA.name}`;
+        optB.textContent = `${state.lang === 'en' ? 'Personal Advance' : 'Talangan Pribadi'} — ${state.couple.partnerB.name}`;
+        optA.hidden = state.activeRole !== 'partner_a';
+        optB.hidden = state.activeRole !== 'partner_b';
         document.getElementById('bill-pay-modal').classList.remove('hidden');
       }
     }
@@ -3082,7 +3105,7 @@
       if (amount <= 0) return;
       goal.contributions.push({
         id: 'c-' + Date.now(),
-        partner: partnerInput.value,
+        partner: state.activeRole,
         amount,
         date: new Date().toISOString().slice(0, 10)
       });
@@ -3456,6 +3479,14 @@
         try { await sbClient.auth.signOut(); } catch (e) {}
       }
       currentSpaceId = null;
+      pendingInviteCode = '';
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('nesta_pending_invite');
+      } catch (e) {}
+      const keepLang = state.lang || 'en';
+      state = defaultState();
+      state.lang = keepLang;
       state.isAuthenticated = false;
       state.currentUser = null;
       state.activePage = 'landing';
@@ -3595,8 +3626,21 @@
           if (!ok) {
             const name = (signInData.user.user_metadata && signInData.user.user_metadata.full_name) || email.split('@')[0];
             const randCode = Math.random().toString(36).substring(2, 8);
-            state.couple.partnerA.name = name;
-            state.couple.inviteCode = 'https://nesta.id/couple/' + randCode;
+            state.couple = {
+              name: (isEn ? 'Shared Space ' : 'Ruang Bersama ') + name,
+              plan: 'free',
+              inviteCode: 'https://nesta.id/couple/' + randCode,
+              partnerJoined: false,
+              monthlyBudget: 0,
+              partnerA: { id: 'partner_a', name },
+              partnerB: { id: 'partner_b', name: isEn ? 'Partner' : 'Pasangan' }
+            };
+            state.expenses = [];
+            state.poolDeposits = [];
+            state.settlements = [];
+            state.bills = [];
+            state.goals = [];
+            state.customBudgets = [];
             await sbClient.from('nesta_spaces').insert({
               id: 'sp-' + Date.now(),
               invite_code: randCode,
@@ -5435,7 +5479,7 @@
                       </div>
                     ` : `
                       <form onsubmit="contributeGoal('${g.id}', event)" class="flex gap-2 pt-3 border-t border-[#F0EDE5]">
-                        <select id="contrib-partner-${g.id}" class="px-2.5 py-1.5 rounded-xl border border-[#EAE7DF] text-xs bg-white">
+                        <select id="contrib-partner-${g.id}" disabled class="px-2.5 py-1.5 rounded-xl border border-[#EAE7DF] text-xs bg-[#F7F6F2] text-[#5E6D7E] cursor-not-allowed">
                           <option value="partner_a" ${state.activeRole === 'partner_a' ? 'selected' : ''}>${escapeHTML(state.couple.partnerA.name)}</option>
                           <option value="partner_b" ${state.activeRole === 'partner_b' ? 'selected' : ''}>${escapeHTML(state.couple.partnerB.name)}</option>
                         </select>
@@ -5454,7 +5498,7 @@
 
     function renderSettings() {
       const uName = (state.currentUser && state.currentUser.name) || partnerName(state.activeRole);
-      const uEmail = (state.currentUser && state.currentUser.email) || 'clay@nesta.id';
+      const uEmail = (state.currentUser && state.currentUser.email) || '';
       const isEn = state.lang === 'en';
       const notif = state.notifications || { billReminder: true, monthlyWrapup: true };
 
