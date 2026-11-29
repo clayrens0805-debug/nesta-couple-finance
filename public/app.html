@@ -1714,7 +1714,12 @@
           box.textContent = data.error || (isEn ? 'Checkout validation failed.' : 'Validasi checkout gagal.');
           return;
         }
-        box.innerHTML = `<strong>Order ${escapeHTML(data.orderId)}</strong> • Rp ${Number(data.amountIdr).toLocaleString('id-ID')}. ${isEn ? 'Awaiting payment gateway webhook verification.' : 'Menunggu verifikasi webhook payment gateway.'}`;
+        if (data.paymentUrl) {
+          box.innerHTML = `<strong>Order ${escapeHTML(data.orderId)}</strong> • Rp ${Number(data.amountIdr).toLocaleString('id-ID')}. <a href="${escapeHTML(data.paymentUrl)}" target="_top" class="underline font-bold ml-1">${isEn ? 'Open Mayar Payment Page →' : 'Buka Halaman Bayar Mayar →'}</a>`;
+          try { window.top.location.href = data.paymentUrl; } catch (e) { window.location.href = data.paymentUrl; }
+        } else {
+          box.innerHTML = `<strong>Order ${escapeHTML(data.orderId)}</strong> • Rp ${Number(data.amountIdr).toLocaleString('id-ID')}. ${isEn ? 'Mayar API key not set yet on server.' : 'MAYAR_API_KEY belum dipasang di server.'}`;
+        }
       } catch (err) {
         box.textContent = isEn ? 'Payment endpoint unavailable in offline preview.' : 'Endpoint pembayaran belum aktif di mode preview offline.';
       }
