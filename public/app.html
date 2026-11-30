@@ -376,7 +376,7 @@
         </div>
         <button onclick="toggleMobileDrawer(false); openUpgradeModal('overview');" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-[#16A37B]/15 text-[#34D399] hover:bg-[#16A37B]/25 mb-1.5">
           <span class="inline-flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span class="i18n-seeplans">See Plans</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white">FREE</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white" id="drawer-plan-badge">FREE</span>
         </button>
         <button onclick="toggleMobileDrawer(false); logoutUser();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#9FB0BE] hover:text-white hover:bg-white/5">
           <i data-lucide="log-out" class="w-4 h-4"></i> <span data-i18n="nav_logout">Keluar Akun</span>
@@ -928,9 +928,8 @@
         if (sp.partner_id) {
           state.couple.partnerJoined = true;
         }
-        if (sp.plan) {
-          state.couple.plan = sp.plan;
-        }
+        const resolvedPlan = String(sp.plan || (sp.data && sp.data.couple && sp.data.couple.plan) || (user.user_metadata && user.user_metadata.plan) || 'free').toLowerCase();
+        state.couple.plan = (resolvedPlan === 'premium' || resolvedPlan === 'closer') ? 'premium' : 'free';
         const role = sp.owner_id === user.id ? 'partner_a' : 'partner_b';
         state.activeRole = role;
         const myPartnerObj = role === 'partner_a' ? state.couple.partnerA : state.couple.partnerB;
@@ -2175,14 +2174,15 @@
 
 
 
-      const spBadge = document.getElementById('sidebar-plan-badge');
-      if (spBadge) {
-        const prem = isPremiumSpace();
-        spBadge.textContent = prem ? 'CLOSER' : 'FREE';
-        spBadge.className = prem
+      const prem = isPremiumSpace();
+      ['sidebar-plan-badge', 'drawer-plan-badge'].forEach(bid => {
+        const b = document.getElementById(bid);
+        if (!b) return;
+        b.textContent = prem ? 'CLOSER' : 'FREE';
+        b.className = prem
           ? 'text-[10px] px-1.5 py-0.5 rounded bg-[#16A37B] text-white font-bold'
           : 'text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white';
-      }
+      });
 
       document.querySelectorAll('[data-nav]').forEach(btn => {
         const isActive = btn.getAttribute('data-nav') === state.activePage;
